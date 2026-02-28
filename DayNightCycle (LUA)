@@ -1,0 +1,49 @@
+-- DayNightCycle: Handles in-game time and updates TimeGUI to show a clock from 6AM to 12PM
+
+local StarterGui = game:GetService("StarterGui")
+local Players = game:GetService("Players")
+
+-- Settings
+local START_HOUR = 6 -- 6AM
+local END_HOUR = 12 -- 12PM
+local SECONDS_PER_HOUR = 60 -- 1 minute = 1 hour in-game (adjust as needed)
+
+-- Helper to format hour in 12-hour format with AM/PM
+local function formatTime(hour)
+	local suffix = "AM"
+	local displayHour = hour
+	if hour == 12 then
+		suffix = "PM"
+	end
+	return string.format("%d:00 %s", displayHour, suffix)
+end
+
+-- Function to update all players' TimeGUI
+local function updateAllTimeGUIs(currentHour)
+	for _, player in Players:GetPlayers() do
+		local playerGui = player:FindFirstChild("PlayerGui")
+		if playerGui then
+			local timeGui = playerGui:FindFirstChild("TimeGUI")
+			if timeGui then
+				local timeFrame = timeGui:FindFirstChild("TimeFrame")
+				if timeFrame then
+					local timeLabel = timeFrame:FindFirstChild("Time")
+					if timeLabel then
+						timeLabel.Text = formatTime(currentHour)
+					end
+				end
+			end
+		end
+	end
+end
+
+-- Main time loop
+local currentHour = START_HOUR
+while true do
+	updateAllTimeGUIs(currentHour)
+	task.wait(SECONDS_PER_HOUR)
+	currentHour = currentHour + 1
+	if currentHour > END_HOUR then
+		currentHour = START_HOUR
+	end
+end
